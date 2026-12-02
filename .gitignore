@@ -1,0 +1,12 @@
+# Allow-list: only the tools, the rules, the tests and this repository's own files are tracked.
+# Everything else in this folder stays local: ticket exports and outputs (personal data),
+# the notes cache, Excel exports and Word documents.
+*
+!.gitignore
+!README.md
+!dig4me.py
+!classify.py
+!remedyforce.py
+!categories.json
+!tests/
+!tests/*.py

@@ -1,0 +1,299 @@
+{
+  "version": "0.5.0",
+  "about": "Support categories and keyword rules for classify.py. Patterns are Python regular expressions, matched case-insensitively. Edit freely; ids must stay unique. Categories are listed in priority order: on a tie, the earlier one wins. Each category belongs to one skill domain (the skills needed to handle it); domains are listed in display order with the colour used in reports.",
+  "weights": {
+    "subject": 3,
+    "fields": 2,
+    "requester_notes": 2,
+    "support_notes": 1
+  },
+  "min_score": 2,
+  "secondary_ratio": 0.5,
+  "domains": [
+    {
+      "id": "misc",
+      "name": "Misc",
+      "colour": "D9D9D9",
+      "description": "System alerts and faults: noise to route away, or platform issues."
+    },
+    {
+      "id": "user_management",
+      "name": "User Management",
+      "colour": "95DCF7",
+      "description": "Accounts, logins and rights on projects."
+    },
+    {
+      "id": "project_customisation",
+      "name": "Project Customisation",
+      "colour": "B3E5A1",
+      "description": "Modules, MyCap, surveys and instrument design."
+    },
+    {
+      "id": "project_setup",
+      "name": "Project Setup",
+      "colour": "F2CEED",
+      "description": "Creating, copying and moving projects; project status."
+    },
+    {
+      "id": "data_management",
+      "name": "Data Management",
+      "colour": "FFFF00",
+      "description": "Deleting projects, changing records, exports and imports."
+    },
+    {
+      "id": "governance_advice",
+      "name": "Governance & Advice",
+      "colour": "FAE2D5",
+      "description": "Information governance and how-to advice."
+    }
+  ],
+  "categories": [
+    {
+      "id": "system_alert",
+      "name": "REDCap system alert",
+      "domain": "misc",
+      "description": "Automatic emails REDCap sends to the administrators, not user requests: external module error alerts and IP addresses banned for suspected abuse (too many hits a minute). Listed first so they win ties.",
+      "patterns": [
+        "external module error",
+        "an error occurred in",
+        "recent errors page",
+        "ip (address )?banned|permanently banned|redcap_ip_banned|\\bun-?ban\\b"
+      ]
+    },
+    {
+      "id": "access_request",
+      "name": "Access request / new account",
+      "domain": "user_management",
+      "description": "Someone needs access to REDCap (DSH or Standard) or a new REDCap account. Includes the MyServices 'REDCap (Data Safe Haven Version) - Request access' form, which also sets up an initial project.",
+      "patterns": [
+        "request(ing)? access",
+        "access to (the )?(dsh )?redcap",
+        "(give|grant|provide|need|require)s? (me |him |her |them )?access",
+        "new (redcap )?account",
+        "(set ?up|create) (an? )?(redcap )?account",
+        "register(ed|ing)? (for|with|on) redcap",
+        "onboard(ing)?"
+      ],
+      "field_signals": {
+        "full_access_users": 4,
+        "name_for_redcap_project": 2
+      }
+    },
+    {
+      "id": "login_account",
+      "name": "Login, password or username",
+      "domain": "user_management",
+      "description": "Forgotten password or username, cannot log in, locked or expired account, account confirmation or verification email (a known DSH friction).",
+      "patterns": [
+        "password",
+        "user ?name",
+        "\\blog ?in\\b|\\blogin\\b|sign ?in",
+        "log(ging)? on",
+        "locked out|account (is )?locked",
+        "can'?t (access|log|get in)|cannot (access|log|get in)|unable to (access|log)",
+        "confirm(ation)? (email|e-mail|link)|verif(y|ication) (email|e-mail|link)|confirm (my|the|your) (account|email)",
+        "account (has been |is )?(suspended|expired|disabled|deactivated)",
+        "reset",
+        "\\bverif(y|ied|ying|ication)\\b",
+        "logged (in|on|out)|log(s|ged)? (me )?out"
+      ]
+    },
+    {
+      "id": "user_rights",
+      "name": "User rights on a project",
+      "domain": "user_management",
+      "description": "Add or remove people on an existing project, change roles (Full Access, Data Entry), elevated rights (delete or rename records), Data Access Groups.",
+      "patterns": [
+        "add (a |an |the |new |another |more )?(users?|colleagues?|members?|people|person|researchers?)",
+        "remove (a |an |the )?(users?|colleagues?|members?|access)",
+        "user rights?|permissions?|privileges?",
+        "full access( role)?",
+        "data entry( role)?",
+        "(edit|read[- ]only) (users?|access|rights)",
+        "\\broles?\\b",
+        "data access groups?|\\bdags?\\b",
+        "(rights|permission) to (delete|rename|lock)"
+      ],
+      "field_signals": {
+        "edit_users": 1
+      }
+    },
+    {
+      "id": "project_setup",
+      "name": "New project, copy or template",
+      "domain": "project_setup",
+      "description": "Create, copy or duplicate a project; set up from a template or project XML; project naming with the CaseRef.",
+      "patterns": [
+        "new (redcap )?project",
+        "(create|creating|set ?up|setting up|start(ing)?) (a |an |the )?(new )?(redcap )?project",
+        "cop(y|ies|ying) (of )?(the |a |my |our )?(redcap )?project",
+        "duplicat(e|ing) (the |a )?project",
+        "project (xml|template)",
+        "\\bxml\\b"
+      ]
+    },
+    {
+      "id": "external_module",
+      "name": "External module or plugin",
+      "domain": "project_customisation",
+      "description": "Install or enable an external module, plugin or hook, including CAPTCHA. Needs a vetting policy for the sensitive tier.",
+      "patterns": [
+        "external modules?(?! error)",
+        "\\bplug-?ins?\\b",
+        "re-?captcha|captcha",
+        "\\bhooks?\\b",
+        "module (request|installation|install)",
+        "install(ed|ing)? (the |a |an )?module"
+      ]
+    },
+    {
+      "id": "mobile_app",
+      "name": "MyCap or mobile app",
+      "domain": "project_customisation",
+      "description": "Requests to enable MyCap (the participant app) on a project, which REDCap sends to the administrators for approval, or questions about the REDCap mobile app. Both are switched off on DSH.",
+      "patterns": [
+        "\\bmycap\\b",
+        "mobile app",
+        "enable mycap|mycap be enabled"
+      ]
+    },
+    {
+      "id": "instance_transfer",
+      "name": "Move between Standard and DSH",
+      "domain": "project_setup",
+      "description": "Move or migrate a project between REDCap Standard and the DSH instance (the usual build-on-Standard, collect-in-DSH workflow). The service name “REDCap (Standard Version)” is not evidence (rules 0.4.0).",
+      "patterns": [
+        "(move|moving|migrat\\w*|transfer\\w*)\\b.{0,60}\\b(standard|slms|dsh|data safe haven|safe haven)",
+        "from (the )?(redcap )?standard",
+        "(standard|slms) (instance|redcap)",
+        "to the (dsh|data safe haven)"
+      ]
+    },
+    {
+      "id": "project_delete",
+      "name": "Project deletion or archiving",
+      "domain": "data_management",
+      "description": "Delete or archive a project, or mark it completed. ISD handles these under its create/copy/delete projects SOP; only the IAO or IAA may ask.",
+      "patterns": [
+        "delet(e|ion|ing) (of )?(the |a |my |our |this |these )?(redcap )?projects?",
+        "projects? (to be )?delet(ed|ion)",
+        "archiv(e|ed|ing)",
+        "(mark|set)(ed)? (as )?(completed?|inactive)"
+      ]
+    },
+    {
+      "id": "project_status",
+      "name": "Project status or ownership",
+      "domain": "project_setup",
+      "description": "Move to production, draft-mode changes, change of PI or owner.",
+      "patterns": [
+        "production( mode| status)?",
+        "draft mode",
+        "project status",
+        "(change|transfer)\\w* (of )?(the )?(pi|owner(ship)?|principal investigator)"
+      ]
+    },
+    {
+      "id": "data_edit",
+      "name": "Records and data changes",
+      "domain": "data_management",
+      "description": "Delete, rename or correct records; recover or restore data; randomisation.",
+      "patterns": [
+        "delet(e|ing) (the |a |some |these |those )?(records?|entries|responses?)",
+        "renam(e|ing) (the |a )?records?",
+        "restor(e|ing)|recover(y|ing)?",
+        "lost (data|records?|responses?)",
+        "randomi[sz]ation",
+        "(correct|change|amend)\\w* (an? |the )?(answers?|responses?|records?|data)"
+      ]
+    },
+    {
+      "id": "survey_distribution",
+      "name": "Surveys and invitations",
+      "domain": "project_customisation",
+      "description": "Survey links, invitations, participant list, alerts and notifications, emails not received, survey queue.",
+      "patterns": [
+        "survey (link|url|invitations?|queue|settings)",
+        "public survey",
+        "participant list",
+        "invitations?",
+        "alerts? (and|&) notifications?|notifications?",
+        "e-?mails? (not|never) (received|sent|delivered|arriving)",
+        "automated (survey )?invitations?|\\basi\\b"
+      ]
+    },
+    {
+      "id": "instrument_design",
+      "name": "Instrument or form design",
+      "domain": "project_customisation",
+      "description": "Building or changing instruments, forms or surveys: branching logic, calculated fields, validation, data dictionary, field types, piping, action tags.",
+      "patterns": [
+        "instruments?",
+        "branching( logic)?",
+        "calculat(ed|ion)s?( field)?",
+        "validation",
+        "data dictionary",
+        "online designer",
+        "\\bpiping\\b|action tags?",
+        "drop-?downs?|radio buttons?|check ?box(es)?|matrix",
+        "design(ing)? (the |a |my |our )?(forms?|surveys?|questionnaires?)",
+        "(add|change)\\w* (a |the |new )?(fields?|questions?|variables?)"
+      ]
+    },
+    {
+      "id": "data_export_import",
+      "name": "Export, import or reports",
+      "domain": "data_management",
+      "description": "Export or import data, reports, downloads, API use (the API is switched off in the DSH).",
+      "patterns": [
+        "export(ed|ing|s)?",
+        "import(ed|ing|s)?",
+        "\\breports?\\b",
+        "download(ed|ing|s)?",
+        "\\bapi\\b",
+        "\\bcsv\\b|\\bspss\\b|\\bstata\\b"
+      ]
+    },
+    {
+      "id": "technical_fault",
+      "name": "Error or fault",
+      "domain": "misc",
+      "description": "Errors, outages, slowness, broken features, upload problems, issues after an upgrade. “Received this email in error” disclaimers are ignored.",
+      "patterns": [
+        "(?<!in )\\berrors?\\b",
+        "not (working|loading|opening|saving)|doesn'?t work|isn'?t working|stopped working",
+        "\\bdown\\b|outage|unavailable|unreachable",
+        "\\bbugs?\\b|crash\\w*|broken|glitch",
+        "\\bslow\\b|time ?out|timed out",
+        "upgrade",
+        "(file )?upload(ing)? (problem|issue|fail\\w*)|cannot upload|can'?t upload"
+      ]
+    },
+    {
+      "id": "governance",
+      "name": "Governance and IG",
+      "domain": "governance_advice",
+      "description": "Information governance questions: CaseRef, IAO or IAA approval, DPIA, data protection, consent, retention, ethics.",
+      "patterns": [
+        "\\big\\b|information governance",
+        "case ?ref",
+        "\\biaos?\\b|\\biaas?\\b|information asset (owner|administrator)",
+        "\\bdpia\\b|data protection",
+        "\\bconsent\\b|retention|\\bethics\\b"
+      ]
+    },
+    {
+      "id": "advice_training",
+      "name": "Advice, guidance or training",
+      "domain": "governance_advice",
+      "description": "How-to questions, guidance, training, whether REDCap can do something.",
+      "patterns": [
+        "how (do|can|to|would|should)",
+        "is it possible|is there a way|can (i|we|redcap)",
+        "guidance|training|tutorial|advice",
+        "best (way|practice)",
+        "recommend\\w*"
+      ]
+    }
+  ]
+}
